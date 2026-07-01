@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- ============================================================
+       META & ENCODAGE
+       Déclaration du charset, viewport responsive, et titre de page
+  ============================================================ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur de mots de passe</title>
+
+  <!-- ============================================================
+       BOOTSTRAP 5 - CSS (via CDN)
+       Fournit la grille, les composants de base et les utilitaires
+  ============================================================ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+  <!-- ============================================================
+       STYLE PERSONNALISÉ
+       Toutes les surcharges Bootstrap et le design "cybersécurité"
+       sont définis dans style.css - aucun style inline dans ce fichier
+  ============================================================ -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ============================================================
+       CONTENEUR PRINCIPAL
+       Utilise la classe Bootstrap "container-md" pour limiter la largeur
+       maximale sur les grands écrans tout en restant fluide sur mobile.
+       Changer "container-md" en "container", "container-lg", etc.
+       pour ajuster la largeur max en une seule ligne.
+  ============================================================ -->
+  <div class="container-md py-5">
+
+    <!-- En-tête de l'application -->
+    <header class="text-center mb-5">
+      <!-- Titre principal en majuscules -->
+      <h1 class="app-title">PASSWORD GENERATOR</h1>
+    </header>
+
+    <!-- ============================================================
+         CARTE PRINCIPALE
+         Contient tous les contrôles et la zone de résultat
+    ============================================================ -->
+    <div class="card app-card">
+      <div class="card-body p-4 p-md-5">
+
+        <!-- =====================================================
+             SECTION 1 - LONGUEUR DU MOT DE PASSE
+             Curseur et champ numérique synchronisés en temps réel
+        ===================================================== -->
+        <div class="mb-4">
+          <!-- Label accessible lié au curseur -->
+          <label for="lengthRange" class="form-label section-label">Longueur du mot de passe</label>
+
+          <!-- Ligne contenant le curseur et le champ numérique côte à côte -->
+          <div class="length-row d-flex align-items-center gap-3">
+
+            <!-- Curseur de longueur (range input) -->
+            <input type="range" id="lengthRange" class="form-range flex-grow-1" min="8" max="64" value="16" aria-label="Longueur du mot de passe via curseur" />
+
+            <!-- Champ numérique synchronisé avec le curseur -->
+            <input type="number" id="lengthNumber" class="form-control length-number-input" min="8" max="64" value="16" aria-label="Longueur du mot de passe via saisie numérique" />
+          </div>
+        </div>
+
+        <!-- =====================================================
+             SECTION 2 - OPTIONS DE CARACTÈRES
+             Cases à cocher pour choisir les jeux de caractères
+        ===================================================== -->
+        <div class="mb-4">
+          <p class="section-label mb-3">Types de caractères</p>
+
+          <!-- Grille Bootstrap responsive : 2 colonnes sur mobile, 3 sur md+
+               La case "Symboles" globale est supprimée : voir la section
+               dédiée ci-dessous pour la sélection caractère par caractère. -->
+          <div class="row g-2">
+
+            <!-- Option : Majuscules -->
+            <div class="col-6 col-md-4">
+              <div class="form-check option-check">
+                <input class="form-check-input" type="checkbox" id="chkUppercase" checked aria-label="Inclure les majuscules (A-Z)" />
+                <label class="form-check-label" for="chkUppercase">Majuscules <span class="char-preview">(A-Z)</span></label>
+              </div>
+            </div>
+
+            <!-- Option : Minuscules -->
+            <div class="col-6 col-md-4">
+              <div class="form-check option-check">
+                <input class="form-check-input" type="checkbox" id="chkLowercase" checked aria-label="Inclure les minuscules (a-z)" />
+                <label class="form-check-label" for="chkLowercase">Minuscules <span class="char-preview">(a-z)</span></label>
+              </div>
+            </div>
+
+            <!-- Option : Chiffres -->
+            <div class="col-6 col-md-4">
+              <div class="form-check option-check">
+                <input class="form-check-input" type="checkbox" id="chkNumbers" checked aria-label="Inclure les chiffres (0-9)" />
+                <label class="form-check-label" for="chkNumbers">Chiffres <span class="char-preview">(0-9)</span></label>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- =====================================================
+               SECTION SYMBOLES INDIVIDUELS
+               Chaque caractère spécial dispose de sa propre case.
+               La grille est générée dynamiquement par le JS au
+               chargement de la page (voir buildSymbolsGrid()).
+               Si aucun symbole n'est coché, la catégorie entière
+               est ignorée lors de la génération.
+          ===================================================== -->
+          <div class="symbols-section mt-3">
+
+            <!-- En-tête : label de section + boutons de sélection globale -->
+            <div class="symbols-header d-flex align-items-center justify-content-between mb-2">
+              <span class="section-label mb-0">Symboles</span>
+              <div class="d-flex gap-2">
+                <!-- Coche toutes les cases de la grille symboles -->
+                <button id="btnSymbolsAll" type="button" class="btn btn-symbols-action">Tout cocher</button>
+                <!-- Décoche toutes les cases de la grille symboles -->
+                <button id="btnSymbolsNone" type="button" class="btn btn-symbols-action">Tout décocher</button>
+              </div>
+            </div>
+
+            <!-- Grille flex-wrap remplie dynamiquement par buildSymbolsGrid() -->
+            <div id="symbolsGrid" class="symbols-grid d-flex flex-wrap" role="group" aria-label="Sélection des caractères spéciaux"></div>
+
+          </div><!-- /symbols-section -->
+
+          <!-- Message d'erreur affiché si aucune option n'est sélectionnée -->
+          <div id="optionError" class="option-error mt-2 d-none" role="alert">
+            Veuillez sélectionner au moins un type de caractère.
+          </div>
+        </div>
+
+        <!-- =====================================================
+             SECTION 3 - BOUTON GÉNÉRER
+        ===================================================== -->
+        <div class="d-grid mb-4">
+          <button id="btnGenerate" type="button" class="btn btn-generate">Générer un mot de passe</button>
+        </div>
+
+        <!-- =====================================================
+             SECTION 4 - AFFICHAGE DU MOT DE PASSE
+             Champ en lecture seule + bouton Copier
+        ===================================================== -->
+        <div class="mb-4">
+          <label for="passwordOutput" class="form-label section-label">Mot de passe généré</label>
+
+          <!-- Groupe contenant le champ et le bouton Copier -->
+          <div class="input-group password-group">
+
+            <!-- Champ de résultat en lecture seule - typo monospace -->
+            <input type="text" id="passwordOutput" class="form-control password-output" readonly placeholder="Cliquez sur Générer…" aria-label="Mot de passe généré" />
+
+            <!-- Bouton Copier avec feedback visuel temporaire -->
+            <button id="btnCopy" type="button" class="btn btn-copy" aria-label="Copier le mot de passe dans le presse-papiers" disabled>Copier</button>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             SECTION 5 - INDICATEUR DE FORCE
+             Barre colorée + étiquette textuelle (Faible - Très fort)
+        ===================================================== -->
+        <div id="strengthSection" class="strength-section d-none">
+          <!-- Étiquette textuelle de la force -->
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="section-label mb-0">Force du mot de passe</span>
+            <span id="strengthLabel" class="strength-label"></span>
+          </div>
+
+          <!-- Barre de progression colorée -->
+          <div class="strength-bar-track" role="progressbar" aria-label="Force du mot de passe">
+            <div id="strengthBar" class="strength-bar"></div>
+          </div>
+        </div>
+
+      </div><!-- /card-body -->
+    </div><!-- /app-card -->
+
+    <!-- Pied de page discret -->
+    <footer class="text-center mt-4">
+      <small class="footer-text">Aucune donnée n'est envoyée - Tout est généré localement dans votre navigateur.</small>
+      <!-- Crédit auteur avec année générée dynamiquement par JS -->
+      <p class="footer-credit mt-5 mb-0">&copy; <span id="currentYear"></span> Made by Xavier CHOPINET DAVID</p>
+    </footer>
+
+  </div><!-- /container-md -->
+
+  <!-- ============================================================
+       BOOTSTRAP 5 - JS (via CDN)
+       Nécessaire pour les composants interactifs Bootstrap
+  ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc4s9bIOgUxi8T/jzmUkLvSHiA0G+AJgBCmKi1JGLMX" crossorigin="anonymous"></script>
+
+  <!-- ============================================================
+       SCRIPT APPLICATIF - JS VANILLA
+       Toute la logique du générateur : synchronisation curseur/input,
+       génération, calcul de force, copie dans le presse-papiers.
+  ============================================================ -->
+  <script>
+    /* ============================================================
+       CONSTANTES - jeux de caractères disponibles
+    ============================================================ */
+    const CHARSET_UPPERCASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const CHARSET_LOWERCASE = 'abcdefghijklmnopqrstuvwxyz';
+    const CHARSET_NUMBERS   = '0123456789';
+
+    /* Liste ordonnée des caractères spéciaux proposés individuellement.
+       Chaque entrée génère une case à cocher dans la grille symboles.
+       L'ordre ici est l'ordre d'affichage dans l'interface. */
+    const SYMBOLS_LIST = ['!','?','.','$','#','@','%','^','&','*','(',')','–','_','+','=','[',']','{','}','|',';',':','\'','"',',','<','>','/'];
+
+    /* ============================================================
+       RÉFÉRENCES DOM - éléments interactifs de la page
+    ============================================================ */
+    const lengthRange     = document.getElementById('lengthRange');
+    const lengthNumber    = document.getElementById('lengthNumber');
+    const chkUppercase    = document.getElementById('chkUppercase');
+    const chkLowercase    = document.getElementById('chkLowercase');
+    const chkNumbers      = document.getElementById('chkNumbers');
+    /* chkSymbols supprimé : remplacé par des cases individuelles dans symbolsGrid */
+    const btnGenerate     = document.getElementById('btnGenerate');
+    const passwordOutput  = document.getElementById('passwordOutput');
+    const btnCopy         = document.getElementById('btnCopy');
+    const optionError     = document.getElementById('optionError');
+    /* Références pour la grille de symboles individuels et ses boutons */
+    const symbolsGrid     = document.getElementById('symbolsGrid');
+    const btnSymbolsAll   = document.getElementById('btnSymbolsAll');
+    const btnSymbolsNone  = document.getElementById('btnSymbolsNone');
+    const strengthSection = document.getElementById('strengthSection');
+    const strengthBar     = document.getElementById('strengthBar');
+    const strengthLabel   = document.getElementById('strengthLabel');
+
+    /* ============================================================
+       SYNCHRONISATION CURSEUR - CHAMP NUMÉRIQUE
+       Toute modification d'un côté met immédiatement à jour l'autre.
+    ============================================================ */
+
+    /* Quand le curseur (range) change - mettre à jour le champ numérique */
+    lengthRange.addEventListener('input', () =>
+    {
+      lengthNumber.value = lengthRange.value;
+    });
+
+    /* Quand le champ numérique change - mettre à jour le curseur */
+    lengthNumber.addEventListener('input', () =>
+    {
+      /* Clamp : s'assurer que la valeur reste dans [8, 64] */
+      const v = parseInt(lengthNumber.value, 10);
+      /* ignorer les saisies incomplètes, contraindre dans la plage */
+      if (!isNaN(v)) lengthRange.value = lengthNumber.value = Math.max(8, Math.min(64, v));
+    });
+
+    /* ============================================================
+       FONCTION : buildSymbolsGrid
+       Génère dynamiquement une case à cocher par caractère dans
+       SYMBOLS_LIST et l'injecte dans le conteneur #symbolsGrid.
+       Toutes les cases sont cochées par défaut.
+       Chaque case reçoit l'attribut data-char pour retrouver le
+       caractère correspondant sans dépendre du contenu visuel du label.
+    ============================================================ */
+    function buildSymbolsGrid()
+    {
+      /* Vider le conteneur au cas où la fonction serait appelée plusieurs fois */
+      symbolsGrid.innerHTML = '';
+
+      /* Créer une case à cocher + label pour chaque caractère de la liste */
+      SYMBOLS_LIST.forEach((char, i) =>
+      {
+        /* Identifiant unique basé sur l'index pour éviter les conflits
+           avec des caractères spéciaux non valides dans un attribut id */
+        const item = document.createElement('div');
+        item.className = 'symbol-item';
+
+        /* Case à cocher - cochée par défaut */
+        const inp = document.createElement('input');
+        inp.type = 'checkbox';
+        inp.id = 'sym-' + i;
+        inp.className = 'symbol-check';
+        inp.checked = true;                /* coché par défaut */
+        inp.dataset.char = char;           /* stocke le caractère associé */
+        inp.setAttribute('aria-label', 'Inclure le symbole ' + char);
+
+        /* Label affichant le caractère en monospace */
+        /* textContent (pas innerHTML) pour éviter tout risque d'injection */
+        const lbl = document.createElement('label');
+        lbl.htmlFor = 'sym-' + i;
+        lbl.className = 'symbol-label';
+        lbl.textContent = char;
+
+        /* Assembler et injecter dans la grille */
+        item.append(inp, lbl);
+        symbolsGrid.appendChild(item);
+      });
+    }
+
+    /* ============================================================
+       FONCTION : getCheckedSymbols
+       Parcourt les cases de la grille et retourne une chaîne
+       contenant tous les caractères dont la case est cochée.
+       Retourne une chaîne vide si aucune case n'est cochée.
+    ============================================================ */
+    const getCheckedSymbols = () =>
+      Array.from(symbolsGrid.querySelectorAll('.symbol-check:checked')).map(cb => cb.dataset.char).join('');
+
+    /* ============================================================
+       GESTIONNAIRE - Bouton "Tout cocher"
+       Coche toutes les cases de la grille symboles.
+    ============================================================ */
+    btnSymbolsAll.addEventListener('click', () =>
+    {
+      symbolsGrid.querySelectorAll('.symbol-check').forEach(cb => { cb.checked = true; });
+    });
+
+    /* ============================================================
+       GESTIONNAIRE - Bouton "Tout décocher"
+       Décoche toutes les cases de la grille symboles.
+    ============================================================ */
+    btnSymbolsNone.addEventListener('click', () =>
+    {
+      symbolsGrid.querySelectorAll('.symbol-check').forEach(cb => { cb.checked = false; });
+    });
+
+    /* ============================================================
+       FONCTION : buildCharset
+       Construit la chaîne de caractères à partir des options cochées.
+       Pour les symboles, seuls les caractères individuellement cochés
+       dans la grille sont inclus (via getCheckedSymbols).
+       Retourne null si aucun caractère n'est disponible au total.
+    ============================================================ */
+    function buildCharset()
+    {
+      let c = '';
+
+      /* Ajout conditionnel des jeux de caractères principaux */
+      if (chkUppercase.checked) c += CHARSET_UPPERCASE;
+      if (chkLowercase.checked) c += CHARSET_LOWERCASE;
+      if (chkNumbers.checked)   c += CHARSET_NUMBERS;
+
+      /* Récupérer les symboles individuellement sélectionnés.
+         Si aucune case symbole n'est cochée, la chaîne est vide
+         et n'ajoute rien - la section est implicitement désactivée. */
+      const sym = getCheckedSymbols();
+      if (sym) c += sym;
+
+      /* Si le charset global est vide, signaler l'erreur */
+      return c || null;
+    }
+
+    /* ============================================================
+       FONCTION : generatePassword
+       Génère un mot de passe aléatoire de longueur `len`
+       en piochant aléatoirement dans `charset`.
+       Utilise crypto.getRandomValues pour un aléatoire cryptographique.
+    ============================================================ */
+    function generatePassword(len, charset)
+    {
+      const r = new Uint32Array(len);
+      /* Remplissage cryptographique du tableau de valeurs aléatoires */
+      crypto.getRandomValues(r);
+      /* Pour chaque valeur aléatoire, sélectionner un caractère du charset */
+      return Array.from(r).map(v => charset[v % charset.length]).join('');
+    }
+
+    /* ============================================================
+       FONCTION : updateStrength
+       Calcule le score de force du mot de passe (0 à 4) basé sur
+       la longueur et la diversité des caractères, puis met à jour
+       la barre colorée et l'étiquette textuelle en conséquence.
+    ============================================================ */
+    function updateStrength(pwd)
+    {
+      let s = 0;
+
+      /* Critère 1 - longueur minimale (>= 8 caractères) */
+      if (pwd.length >= 8)  s++;
+      /* Critère 2 - longueur confortable (>= 16 caractères) */
+      if (pwd.length >= 16) s++;
+      /* Critère 3 - contient au moins une majuscule et une minuscule */
+      if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) s++;
+      /* Critère 4 - contient au moins un chiffre ou un symbole */
+      if (/[0-9]/.test(pwd) || /[^A-Za-z0-9]/.test(pwd)) s++;
+
+      /* Correspondance score - classe CSS et label */
+      const cls = ['strength-weak','strength-weak','strength-medium','strength-strong','strength-vstrong'][s];
+      const lbl = ['Faible','Faible','Moyen','Fort','Très fort'][s];
+
+      /* Rendre la section visible si elle était cachée */
+      strengthSection.classList.remove('d-none');
+      /* Appliquer la classe de couleur et la largeur de la barre (score / 4 = 100 %) */
+      strengthBar.className = 'strength-bar ' + cls;
+      strengthBar.style.width = (s / 4 * 100) + '%';
+      /* Mettre à jour l'étiquette textuelle */
+      strengthLabel.textContent = lbl;
+      strengthLabel.className = 'strength-label ' + cls;
+    }
+
+    /* ============================================================
+       GESTIONNAIRE - Bouton "Générer"
+       Récupère les paramètres, génère le mot de passe, l'affiche
+       et met à jour l'indicateur de force.
+    ============================================================ */
+    btnGenerate.addEventListener('click', () =>
+    {
+      /* Construire le charset à partir des options cochées */
+      const charset = buildCharset();
+
+      /* Si aucune option sélectionnée - afficher le message d'erreur et sortir */
+      if (!charset)
+      {
+        optionError.classList.remove('d-none');
+        return;
+      }
+
+      /* Masquer le message d'erreur si visible */
+      optionError.classList.add('d-none');
+
+      /* Générer et afficher le mot de passe */
+      const pwd = generatePassword(parseInt(lengthRange.value, 10), charset);
+      passwordOutput.value = pwd;
+
+      /* Activer le bouton Copier (désactivé tant qu'aucun mdp n'est généré) */
+      btnCopy.disabled = false;
+
+      /* Mettre à jour l'indicateur de force */
+      updateStrength(pwd);
+    });
+
+    /* ============================================================
+       GESTIONNAIRE - Bouton "Copier"
+       Copie le mot de passe dans le presse-papiers via l'API Clipboard.
+       Affiche un feedback visuel "Copié !" pendant 2 secondes.
+    ============================================================ */
+    btnCopy.addEventListener('click', () =>
+    {
+      if (!passwordOutput.value) return;
+
+      /* Copie asynchrone via l'API Clipboard (moderne, sécurisée) */
+      navigator.clipboard.writeText(passwordOutput.value).then(() =>
+      {
+        /* Feedback visuel : changer le texte du bouton temporairement */
+        btnCopy.textContent = 'Copié !';
+        btnCopy.classList.add('btn-copy--success');
+
+        /* Rétablir le texte original après 2 secondes */
+        setTimeout(() =>
+        {
+          btnCopy.textContent = 'Copier';
+          btnCopy.classList.remove('btn-copy--success');
+        }, 2000);
+      }).catch(() =>
+      {
+        /* Fallback si l'API Clipboard est indisponible (contexte non-HTTPS) */
+        passwordOutput.select();
+        document.execCommand('copy');
+        btnCopy.textContent = 'Copié !';
+        setTimeout(() =>
+        {
+          btnCopy.textContent = 'Copier';
+        }, 2000);
+      });
+    });
+
+    /* ============================================================
+       INITIALISATION
+       1. Construire la grille de symboles individuels dans le DOM.
+       2. Générer un mot de passe avec les options par défaut, pour
+          que l'interface ne soit pas vide au chargement de la page.
+    ============================================================ */
+    buildSymbolsGrid(); /* injection des cases à cocher dans #symbolsGrid */
+    btnGenerate.click(); /* génération initiale du mot de passe */
+    /* Année courante dans le crédit footer */
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>

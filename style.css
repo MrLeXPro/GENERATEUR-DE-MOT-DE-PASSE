@@ -1,0 +1,663 @@
+/* ================================================================
+   GÉNÉRATEUR DE MOTS DE PASSE - FEUILLE DE STYLE PERSONNALISÉE
+   Thème : sombre / cybersécurité / terminal
+   Palette principale :
+     - Fond       : #0d0d0d (quasi-noir)
+     - Surface    : #1a1a1a (carte, inputs)
+     - Bordure    : #2a2a2a (séparateurs discrets)
+     - Accent     : #00ff88 (vert néon)
+     - Accent alt : #00cfff (cyan clair, hover)
+     - Texte      : #e0e0e0 (gris clair lisible)
+     - Texte dim  : #6c757d (gris atténué)
+================================================================ */
+
+/* ================================================================
+   1. VARIABLES CSS GLOBALES
+   Définies sur :root pour être accessibles partout dans la feuille
+================================================================ */
+:root
+{
+  --color-bg:          #0d0d0d;   /* Fond de page principal */
+  --color-surface:     #1a1a1a;   /* Fond des cartes et inputs */
+  --color-surface-alt: #222222;   /* Fond légèrement plus clair (hover, focus) */
+  --color-border:      #2e2e2e;   /* Couleur des bordures */
+  --color-accent:      #00ff88;   /* Vert néon - couleur d'accent principale */
+  --color-accent-dim:  #00cc6a;   /* Accent assombri pour les états actifs */
+  --color-accent-alt:  #00cfff;   /* Cyan - accent secondaire (hover bouton) */
+  --color-text:        #e0e0e0;   /* Texte principal */
+  --color-text-dim:    #6c757d;   /* Texte secondaire / désactivé */
+  --color-error:       #ff4f4f;   /* Rouge pour les messages d'erreur */
+
+  /* Niveaux de force du mot de passe */
+  --color-weak:    #ff4f4f;   /* Rouge  - Faible */
+  --color-medium:  #ffa500;   /* Orange - Moyen */
+  --color-strong:  #00cfff;   /* Cyan   - Fort */
+  --color-vstrong: #00ff88;   /* Vert   - Très fort */
+
+  /* Typographie monospace pour le mot de passe */
+  --font-mono: 'Courier New', Courier, monospace;
+
+  /* Rayons de bordure uniformes */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* Transition standard pour les effets hover/focus */
+  --transition: 0.2s ease;
+}
+
+/* ================================================================
+   2. RESET & BASE
+   Surcharge des styles de base du navigateur et de Bootstrap
+   pour imposer le thème sombre sur toute la page
+================================================================ */
+
+/* Fond et couleur de texte globaux sur la balise html et body */
+html,
+body
+{
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* ================================================================
+   3. EN-TÊTE DE L'APPLICATION
+================================================================ */
+
+/* Titre principal : police large, lettre-espacement technique */
+.app-title
+{
+  font-size: clamp(2rem, 5vw, 3.2rem); /* taille fluide responsive */
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-text);
+  margin-bottom: 0.4rem;
+}
+
+/* ================================================================
+   4. CARTE PRINCIPALE
+   Surcharge de .card Bootstrap pour le thème sombre
+================================================================ */
+
+/* Fond sombre, bordure fine, ombre légèrement colorée en accent */
+.app-card
+{
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.05); /* lueur verte subtile */
+}
+
+/* ================================================================
+   5. LABELS DE SECTION
+   Petits titres au-dessus de chaque groupe de contrôles
+================================================================ */
+
+.section-label
+{
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+/* ================================================================
+   6. CURSEUR DE LONGUEUR (range input)
+   Surcharge complète du style natif des navigateurs
+================================================================ */
+
+/* Conteneur de la ligne longueur : curseur + champ numérique */
+.length-row
+{
+  gap: 1rem; /* espace entre le range et le number input */
+}
+
+/* Style de la piste (track) du curseur - webkit (Chrome, Safari, Edge) */
+.form-range::-webkit-slider-runnable-track
+{
+  background-color: var(--color-border);
+  height: 4px;
+  border-radius: 2px;
+}
+
+/* Style du curseur (thumb) - webkit */
+.form-range::-webkit-slider-thumb
+{
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 255, 136, 0.5); /* lueur au niveau du thumb */
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+
+/* Agrandir légèrement le thumb au survol */
+.form-range::-webkit-slider-thumb:hover
+{
+  box-shadow: 0 0 14px rgba(0, 255, 136, 0.75);
+  transform: scale(1.15);
+}
+
+/* Style de la piste - Firefox */
+.form-range::-moz-range-track
+{
+  background-color: var(--color-border);
+  height: 4px;
+  border-radius: 2px;
+}
+
+/* Style du thumb - Firefox */
+.form-range::-moz-range-thumb
+{
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
+}
+
+/* Supprimer l'outline par défaut de Bootstrap sur le range */
+.form-range:focus
+{
+  outline: none;
+  box-shadow: none;
+}
+
+/* Focus visible accessible : anneau discret autour du thumb */
+.form-range:focus::-webkit-slider-thumb
+{
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.3);
+}
+
+/* ================================================================
+   7. CHAMP NUMÉRIQUE DE LONGUEUR
+   Petit input affiché à côté du curseur
+================================================================ */
+
+.length-number-input
+{
+  width: 72px;           /* largeur fixe compacte */
+  min-width: 60px;
+  flex-shrink: 0;        /* ne pas rétrécir dans le flex container */
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  color: var(--color-accent);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.5rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+/* Suppression des flèches natifs sur Chrome/Safari/Edge */
+.length-number-input::-webkit-inner-spin-button,
+.length-number-input::-webkit-outer-spin-button
+{
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Suppression des flèches natifs sur Firefox */
+.length-number-input[type=number]
+{
+  -moz-appearance: textfield;
+}
+
+/* État focus : bordure accent + lueur subtile */
+.length-number-input:focus
+{
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.2);
+  background-color: var(--color-surface-alt);
+  color: var(--color-accent);
+}
+
+/* ================================================================
+   8. CASES À COCHER (checkboxes)
+   Surcharge du style Bootstrap pour le thème sombre
+================================================================ */
+
+/* Conteneur de chaque option checkbox */
+.option-check
+{
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem 0.65rem 2.2rem;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+/* Survol d'un conteneur checkbox */
+.option-check:hover
+{
+  border-color: var(--color-accent);
+  background-color: rgba(0, 255, 136, 0.04);
+}
+
+/* Apparence de la case à cocher (carré sombre par défaut) */
+.form-check-input
+{
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+/* Case cochée : fond accent vert néon */
+.form-check-input:checked
+{
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Focus visible sur la case */
+.form-check-input:focus
+{
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.25);
+  border-color: var(--color-accent);
+}
+
+/* Couleur du label */
+.form-check-label
+{
+  color: var(--color-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Prévisualisation du jeu de caractères (ex : "A-Z") - texte atténué */
+.char-preview
+{
+  color: var(--color-text-dim);
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+}
+
+/* ================================================================
+   9. SECTION SYMBOLES INDIVIDUELS
+   Grille flex-wrap de cases à cocher, une par caractère spécial.
+   Chaque item est compact pour tenir sur plusieurs colonnes.
+================================================================ */
+
+/* Conteneur de la section entière (label + boutons + grille) */
+.symbols-section
+{
+  border-top: 1px solid var(--color-border); /* séparateur visuel discret */
+  padding-top: 0.85rem;
+}
+
+/* Ligne d'en-tête : label à gauche, boutons à droite */
+.symbols-header
+{
+  flex-wrap: wrap;  /* retour à la ligne sur très petits écrans */
+  gap: 0.4rem;
+}
+
+/* Boutons "Tout cocher" / "Tout décocher"
+   Style secondaire discret, plus petit que le bouton Générer */
+.btn-symbols-action
+{
+  background-color: transparent;
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+}
+
+/* Survol : couleur accent néon */
+.btn-symbols-action:hover
+{
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background-color: rgba(0, 255, 136, 0.05);
+}
+
+/* Focus visible accessible */
+.btn-symbols-action:focus-visible
+{
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.35);
+}
+
+/* Conteneur flex-wrap : la grille des cases à cocher individuelles */
+.symbols-grid
+{
+  gap: 0.35rem;
+}
+
+/* Chaque item = une case à cocher cachée + un label cliquable */
+.symbol-item
+{
+  position: relative; /* nécessaire pour positionner la case en absolu */
+}
+
+/* Case à cocher native masquée visuellement mais accessible */
+.symbol-item .symbol-check
+{
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none; /* le clic passe par le label */
+}
+
+/* Label du symbole : affiché comme un bouton toggle carré */
+.symbol-item .symbol-label
+{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-dim);          /* inactif par défaut */
+  user-select: none;                     /* éviter la sélection accidentelle */
+  transition: color var(--transition), border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+/* Survol du label : mise en évidence légère */
+.symbol-item .symbol-label:hover
+{
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* Quand la case est cochée, le label prend la couleur accent néon */
+.symbol-item .symbol-check:checked + .symbol-label
+{
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background-color: rgba(0, 255, 136, 0.08);
+  box-shadow: 0 0 6px rgba(0, 255, 136, 0.25);
+}
+
+/* Focus clavier : anneau visible sur le label quand la case est focusée */
+.symbol-item .symbol-check:focus-visible + .symbol-label
+{
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ================================================================
+   10. MESSAGE D'ERREUR - aucune option cochée
+================================================================ */
+
+.option-error
+{
+  color: var(--color-error);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.4rem 0.6rem;
+  background-color: rgba(255, 79, 79, 0.08);
+  border: 1px solid rgba(255, 79, 79, 0.3);
+  border-radius: var(--radius-sm);
+}
+
+/* ================================================================
+   11. BOUTON GÉNÉRER
+   Bouton pleine largeur avec effet néon au survol
+================================================================ */
+
+.btn-generate
+{
+  background-color: var(--color-accent);
+  color: #0d0d0d;           /* texte sombre sur fond néon */
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  transition: background-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+/* Survol : légère élévation + lueur plus prononcée */
+.btn-generate:hover
+{
+  background-color: var(--color-accent-dim);
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.45);
+  transform: translateY(-1px);
+  color: #0d0d0d;
+}
+
+/* Clic : redescendre légèrement */
+.btn-generate:active
+{
+  transform: translateY(0);
+  box-shadow: 0 0 8px rgba(0, 255, 136, 0.3);
+  color: #0d0d0d;
+}
+
+/* Focus visible accessible */
+.btn-generate:focus-visible
+{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.4);
+  color: #0d0d0d;
+}
+
+/* ================================================================
+   12. GROUPE MOT DE PASSE (champ + bouton Copier)
+================================================================ */
+
+/* Surcharge Bootstrap .input-group */
+.password-group
+{
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden; /* pour que les coins arrondis s'appliquent aux enfants */
+  transition: border-color var(--transition);
+}
+
+/* Lueur accent quand le champ a le focus */
+.password-group:focus-within
+{
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.15);
+}
+
+/* Champ de résultat en lecture seule - typographie monospace */
+.password-output
+{
+  font-family: var(--font-mono);
+  font-size: clamp(0.85rem, 2vw, 1rem); /* taille fluide pour les longs mdp */
+  background-color: var(--color-surface-alt);
+  border: none;                          /* la bordure est sur .password-group */
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1rem;
+  border-radius: 0; /* géré par .password-group */
+}
+
+/* Supprimer le focus ring Bootstrap sur le champ */
+.password-output:focus
+{
+  outline: none;
+  box-shadow: none;
+  background-color: var(--color-surface-alt);
+  color: var(--color-accent);
+}
+
+/* Placeholder discret */
+.password-output::placeholder
+{
+  color: var(--color-text-dim);
+  font-style: italic;
+  letter-spacing: normal;
+}
+
+/* ================================================================
+   13. BOUTON COPIER
+   Bouton secondaire accolé au champ de résultat
+================================================================ */
+
+.btn-copy
+{
+  background-color: var(--color-surface);
+  color: var(--color-text-dim);
+  border: none;
+  border-left: 1px solid var(--color-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.75rem 1.2rem;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition);
+  border-radius: 0; /* géré par .password-group */
+}
+
+/* Survol : couleur accent */
+.btn-copy:hover:not(:disabled)
+{
+  background-color: rgba(0, 255, 136, 0.08);
+  color: var(--color-accent);
+}
+
+/* État désactivé (aucun mot de passe généré) */
+.btn-copy:disabled
+{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Focus visible accessible */
+.btn-copy:focus-visible
+{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.3) inset;
+}
+
+/* État succès : feedback "Copié !" - vert néon */
+.btn-copy--success
+{
+  color: var(--color-accent) !important;
+  background-color: rgba(0, 255, 136, 0.1) !important;
+}
+
+/* ================================================================
+   14. INDICATEUR DE FORCE DU MOT DE PASSE
+================================================================ */
+
+/* Conteneur de la section force */
+.strength-section
+{
+  margin-top: 0.25rem;
+}
+
+/* Étiquette textuelle (Faible / Moyen / Fort / Très fort) */
+.strength-label
+{
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color var(--transition);
+}
+
+/* Piste de fond de la barre de progression */
+.strength-bar-track
+{
+  background-color: var(--color-border);
+  border-radius: 99px;
+  height: 6px;
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+
+/* Barre de remplissage animée */
+.strength-bar
+{
+  height: 100%;
+  width: 0%;                    /* largeur définie dynamiquement par JS */
+  border-radius: 99px;
+  transition: width 0.4s ease, background-color 0.4s ease;
+}
+
+/* ---- Classes de couleur pour chaque niveau de force ---- */
+.strength-weak   { color: var(--color-weak);    background-color: var(--color-weak);    }
+.strength-medium { color: var(--color-medium);  background-color: var(--color-medium);  }
+.strength-strong { color: var(--color-strong);  background-color: var(--color-strong);  }
+.strength-vstrong{ color: var(--color-vstrong); background-color: var(--color-vstrong); }
+
+/* L'étiquette textuelle n'a pas de background : surcharger */
+.strength-label.strength-weak,
+.strength-label.strength-medium,
+.strength-label.strength-strong,
+.strength-label.strength-vstrong
+{
+  background-color: transparent;
+}
+
+/* ================================================================
+   15. PIED DE PAGE
+================================================================ */
+
+.footer-text
+{
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+}
+
+/* Crédit auteur - légèrement cyan pour rester dans le thème sans trop appuyer */
+.footer-credit
+{
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #2a6a6a;
+}
+
+/* ================================================================
+   16. ACCESSIBILITÉ - FOCUS VISIBLE GLOBAL
+   Anneau de focus néon pour tous les éléments focusables
+   non pris en charge par les règles spécifiques ci-dessus
+================================================================ */
+
+:focus-visible
+{
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ================================================================
+   17. MEDIA QUERIES - AJUSTEMENTS RESPONSIVE
+   Bootstrap gère la majeure partie du responsive via sa grille.
+   Ces règles affinent quelques détails visuels supplémentaires.
+================================================================ */
+
+/* Sur les très petits écrans (< 400 px) */
+@media (max-width: 400px)
+{
+  /* Réduire le padding de la carte pour gagner de l'espace */
+  .app-card .card-body { padding: 1.25rem !important; }
+  /* Réduire légèrement la taille du champ numérique de longueur */
+  .length-number-input { width: 60px; font-size: 0.9rem; }
+  /* Réduire la taille du champ de mot de passe pour éviter le débordement */
+  .password-output     { font-size: 0.78rem; }
+}
